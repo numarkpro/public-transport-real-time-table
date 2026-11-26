@@ -265,16 +265,24 @@ function fetchViViOnce(request) {
 
 function buildViViRequest() {
   return {
-    url: VIVI_URL + "?time=" + Date.now(),
+    url: VIVI_URL,
     method: "get",
     followRedirects: true,
     muteHttpExceptions: true,
     headers: {
-      "Accept": "application/json, text/plain, */*",
-      "Accept-Language": "lv-LV,lv;q=0.9,en;q=0.8",
+      "Accept": "*/*",
+      "Accept-Encoding": "gzip, deflate, br, zstd",
+      "Accept-Language": "en-US,en;q=0.9",
+      "Content-Type": "application/json",
       "Origin": "https://trainmap.vivi.lv",
       "Referer": "https://trainmap.vivi.lv/",
-      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36 Edg/157.0.0.0",
+      "sec-ch-ua": "\"Not-A.Brand\";v=\"99\", \"Microsoft Edge\";v=\"157\", \"Chromium\";v=\"157\"",
+      "sec-ch-ua-mobile": "?0",
+      "sec-ch-ua-platform": "\"Windows\"",
+      "sec-fetch-dest": "empty",
+      "sec-fetch-mode": "cors",
+      "sec-fetch-site": "same-origin",
       "Cache-Control": "no-cache"
     }
   };
@@ -287,7 +295,7 @@ function fetchViViTrainGraph() {
     // A fresh cache-busted request can recover from a cached 403 response.
     if (resp.getResponseCode() === 403) {
       const retry = buildViViRequest();
-      retry.url = VIVI_URL + "?time=" + Date.now() + "&retry=1";
+      retry.url = VIVI_URL;
       resp = fetchViViOnce(retry);
     }
 

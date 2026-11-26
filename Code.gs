@@ -2,7 +2,7 @@
 // Transit Board — Google Apps Script Backend
 // Деплой: Extensions → Apps Script → Deploy → New deployment
 //         Type: Web App, Execute as: Me, Who has access: Anyone
-// После деплоя скопируй URL и вставь в index.html (APPS_SCRIPT_URL)
+// После деплоя скопируй URL и вставi index.html (APPS_SCRIPT_URL)
 // ================================================================
 
 const STOPS_JSON = JSON.stringify({
@@ -118,7 +118,12 @@ function parseDepartures(rawText) {
 function fetchTrainStop() {
   const nowSec = secondsFromMidnight();
   try {
-    const resp = UrlFetchApp.fetch(VIVI_URL, { muteHttpExceptions: true });
+    let resp = fetchViViOnce(buildViViRequest());
+    if (resp.getResponseCode() === 403) {
+      const retry = buildViViRequest();
+      retry.url = VIVI_URL + "?time=" + Date.now() + "&retry=1";
+      resp = fetchViViOnce(retry);
+    }
     if (resp.getResponseCode() !== 200) return { error: "HTTP " + resp.getResponseCode() };
     const trains = JSON.parse(resp.getContentText()).data || [];
 
@@ -155,6 +160,32 @@ function fetchTrainStop() {
   } catch (e) {
     return { error: e.message };
   }
+}
+
+function buildViViRequest() {
+  return {
+    url: VIVI_URL + "?time=" + Date.now(),
+    method: "get",
+    followRedirects: true,
+    muteHttpExceptions: true,
+    headers: {
+      "Accept": "application/json, text/plain, */*",
+      "Accept-Language": "lv-LV,lv;q=0.9,en;q=0.8",
+      "Origin": "https://trainmap.vivi.lv",
+      "Referer": "https://trainmap.vivi.lv/",
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+      "Cache-Control": "no-cache"
+    }
+  };
+}
+
+function fetchViViOnce(request) {
+  return UrlFetchApp.fetch(request.url, {
+    method: request.method,
+    followRedirects: request.followRedirects,
+    muteHttpExceptions: request.muteHttpExceptions,
+    headers: request.headers
+  });
 }
 
 // ── /api/all equivalent ──────────────────────────────────────
